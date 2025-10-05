@@ -1,0 +1,67 @@
+[gd_scene load_steps=4 format=3 uid="uid://dugm3rhfl3ho4"]
+
+[ext_resource type="Texture2D" uid="uid://cn8abid0fh8j0" path="res://pixel-art-beautiful-princess-blue-260nw-2546888391__1_-removebg-preview.png" id="1_mlurr"]
+
+[sub_resource type="GDScript" id="GDScript_mlurr"]
+script/source = "extends Area2D
+
+@onready var choice_label = $ChoiceLabel
+var player_in_range := false
+var choice_made := false
+
+func _ready():
+	connect(\"body_entered\", Callable(self, \"_on_body_entered\"))
+	connect(\"body_exited\", Callable(self, \"_on_body_exited\"))
+	choice_label.hide()
+
+func _on_body_entered(body):
+	if body.name == \"Knight\":
+		player_in_range = true
+		make_choice()
+
+func _on_body_exited(body):
+	if body.name == \"Knight\":
+		player_in_range = false
+		choice_label.hide()
+
+func make_choice():
+	choice_label.text = \"Press [Space] to Sacrifice ❤️ or [Down] to Dodge 🏃\"
+	choice_label.show()
+
+func _process(_delta):
+	if player_in_range and not choice_made:
+		if Input.is_action_just_pressed(\"ui_select\"): # S
+			choice_label.text = \"You sacrificed yourself! 🥇\"
+			choice_made = true
+			await get_tree().create_timer(2).timeout
+			get_tree().reload_current_scene()
+		elif Input.is_action_just_pressed(\"ui_down\"): # D
+			choice_label.text = \"You dodged... she died 😢\"
+			choice_made = true
+			await get_tree().create_timer(2).timeout
+			get_tree().reload_current_scene()
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xtddm"]
+size = Vector2(241.99998, 244)
+
+[node name="Princess" type="Area2D"]
+scale = Vector2(0.3, 0.3)
+script = SubResource("GDScript_mlurr")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_mlurr")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(8.99999, -22.000004)
+scale = Vector2(0.99999994, 0.99999994)
+shape = SubResource("RectangleShape2D_xtddm")
+
+[node name="ChoiceLabel" type="Label" parent="."]
+offset_left = -90.0
+offset_top = -343.3333
+offset_right = 110.0
+offset_bottom = -250.33331
+theme_override_font_sizes/font_size = 45
+horizontal_alignment = 1
+vertical_alignment = 1
